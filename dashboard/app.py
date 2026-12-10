@@ -17,10 +17,7 @@ def generer_recommandations(df_pics, df_raw):
     if df_pics is None or df_pics.empty:
         return "Aucun pic à analyser pour le moment."
     
-    # On déduplique par date et par zone pour ne pas répéter le même conseil
     df_unique = df_pics.drop_duplicates(subset=['date', 'zone'])
-    
-    # On prend les 3 pics les plus critiques (les plus hauts)
     top_pics = df_unique.nlargest(3, 'consommation')
     
     recommandations = ["🤖 **Recommandations de l'IA pour réduire la consommation :**\n"]
@@ -92,7 +89,6 @@ def injecter_css():
         .stApp h3 { font-size: 1.25rem; }
         hr { border-color: var(--line) !important; margin: 2rem 0 !important; }
 
-        /* Hero */
         .hero-section {
             position: relative; overflow: hidden;
             background: var(--ink); border-radius: 20px; color: #fff;
@@ -109,7 +105,6 @@ def injecter_css():
         .hero-subtitle { font-size: 1.05rem; color: #B7C3D3; margin: 12px 0 0 0; }
         .hero-subtitle b { color: #ffffff; font-weight: 600; }
 
-        /* KPIs */
         .kpi-container { display: grid; grid-template-columns: 1.5fr 1.3fr 0.95fr 1.3fr; gap: 16px; margin-bottom: 24px; }
         .kpi-card {
             background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px;
@@ -125,7 +120,6 @@ def injecter_css():
         .kpi-value .kpi-unit { font-family: var(--font-ui); font-size: 0.95rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
         .kpi-value.kpi-small { font-size: 1.25rem; padding-top: 0.45rem; }
 
-        /* Graphiques */
         div[data-testid="stPlotlyChart"] { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 0; overflow: hidden; }
         [data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
         [data-testid="stAlert"], [data-testid="stAlertContainer"] { border-radius: 12px; }
@@ -134,26 +128,22 @@ def injecter_css():
         [data-testid="stForm"] { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px 30px; }
         [data-testid="stFileUploaderDropzone"] { background: var(--surface); border: 1.5px dashed #C3CCD9; border-radius: 14px; }
 
-        /* Inputs */
         [data-baseweb="input"], [data-baseweb="base-input"] { border-radius: 10px !important; }
         .stTextInput [data-baseweb="input"], .stTextInput [role="group"] { border: 1px solid #CDD5E0; background: #fff; border-radius: 10px; }
         .stTextInput [data-baseweb="input"]:focus-within, .stTextInput [role="group"]:focus-within { border-color: var(--ink) !important; box-shadow: 0 0 0 3px rgba(245, 165, 36, 0.35); }
         .stTextInput label p { font-weight: 600; color: var(--text); }
 
-        /* Boutons */
         button[data-testid^="stBaseButton-primary"] { background: var(--ink); color: #fff; border: 1px solid var(--ink); border-radius: 10px; padding: 0.6rem 1.4rem; font-weight: 600; transition: background 0.15s ease, box-shadow 0.15s ease; }
         button[data-testid^="stBaseButton-primary"]:hover { background: var(--ink-2); border-color: var(--ink-2); color: #fff; }
         button[data-testid^="stBaseButton-primary"] p { color: #fff; }
         button[data-testid^="stBaseButton-secondary"] { background: var(--surface); color: var(--text); border: 1px solid #CDD5E0; border-radius: 10px; padding: 0.55rem 1.3rem; font-weight: 600; transition: border-color 0.15s ease, background 0.15s ease; }
         button[data-testid^="stBaseButton-secondary"]:hover { border-color: var(--ink); background: #F8FAFC; color: var(--text); }
 
-        /* Onglets */
         .stTabs [data-baseweb="tab-list"] { gap: 6px; border-bottom: 1px solid var(--line); }
         .stTabs [data-baseweb="tab"] { background: transparent; padding: 10px 18px; border-radius: 0; color: var(--muted); font-weight: 600; }
         .stTabs [aria-selected="true"], .stTabs [aria-selected="true"] p { color: var(--ink) !important; background: transparent; }
         .stTabs [data-baseweb="tab-highlight"], .stTabs [class*="SelectionIndicator"] { background-color: var(--amber) !important; height: 3px; }
 
-        /* Sidebar */
         [data-testid="stSidebar"] { background-color: var(--ink); border-right: 1px solid var(--ink-line); }
         [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3,
         [data-testid="stSidebar"] p, [data-testid="stSidebar"] label { color: #E8EEF5 !important; }
@@ -705,6 +695,18 @@ with tab1:
             "consommation_predite": st.column_config.NumberColumn("Consommation Prédite (kWh)", format="%.2f")
         })
         
+        # --- NOUVEAU : BOUTON D'EXPORT EXCEL (CSV) POUR LES PRÉDICTIONS ---
+        csv_pred_filename = "predictions_30_jours.csv"
+        df_predict.to_csv(csv_pred_filename, index=False, encoding='utf-8-sig', sep=';')
+        with open(csv_pred_filename, "rb") as f:
+            st.download_button(
+                label="📥 Télécharger les prédictions (CSV)",
+                data=f,
+                file_name=csv_pred_filename,
+                mime='text/csv'
+            )
+        # -----------------------------------------------------------------
+
         if not df_raw.empty:
             df_hist = df_raw[df_raw['annee'] == annee_choisie] if annee_choisie != "Toutes" else df_raw
             df_hist_group = df_hist.groupby('date')['consommation'].sum().reset_index()
