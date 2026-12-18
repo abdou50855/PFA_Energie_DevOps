@@ -1,0 +1,17 @@
+.git
+.github
+.gitignore
+.vscode/
+.idea/
+venv/
+env/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.db
+*.sqlite3
+*.log
+*.pdf
+*.png
+.DS_Store
